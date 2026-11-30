@@ -39,6 +39,20 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
 .scenario-step.is-error.is-done::before{background:#fdeaea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4.6v4.2' stroke='%23c0392b' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.3' r='1.05' fill='%23c0392b'/%3E%3C/svg%3E") center/16px 16px no-repeat;}
 .scenario-guide-note{margin:8px 0 0;color:#8a8a99;font-size:11px;line-height:15px;}
 .scenario-guide-note:empty{display:none;}
+.copy-memo{flex:0 0 100%;width:100%;max-width:601px;margin:0 auto;padding:14px 13px;border:1px solid #e7e6ef;border-radius:12px;background:rgb(255 255 255 / 92%);box-shadow:0 2px 9px rgb(27 31 68 / 6%);color:#3a3a3a;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;}
+.copy-memo-title{margin:0;color:#4f44c3;font-size:13px;font-weight:600;line-height:18px;}
+.copy-memo-hint{margin:1px 0 0;color:#8a8a99;font-size:11px;line-height:15px;}
+.copy-memo-list{margin:10px 0 0;padding:0;list-style:none;counter-reset:copy-memo;}
+.copy-memo-list li{position:relative;padding:9px 0 9px 26px;border-top:1px solid #efeef5;font-size:12px;line-height:17px;counter-increment:copy-memo;}
+.copy-memo-list li:first-child{padding-top:2px;border-top:0;}
+.copy-memo-list li:last-child{padding-bottom:0;}
+.copy-memo-list li::before{content:counter(copy-memo);position:absolute;top:10px;left:0;width:18px;height:18px;border-radius:50%;background:#f5f3ff;color:#4f44c3;font-size:10px;font-weight:600;line-height:18px;text-align:center;}
+.copy-memo-list li:first-child::before{top:3px;}
+.copy-memo-list strong{display:block;color:#3a3a3a;font-size:12px;font-weight:600;}
+.copy-memo-list span{color:#666;}
+@media(max-width:700px){.copy-memo{flex:none;max-width:none;padding:10px 12px;}}
+@media(min-width:701px) and (max-width:999px){.demo-layout{flex-wrap:wrap;}}
+@media(min-width:1000px){.demo-layout{width:min(1100px,100%);}.copy-memo{flex:none;width:220px;max-width:none;margin:115px 0 0;}}
 @media(max-width:700px){.scenario-guide{margin-top:10px;padding-top:10px}.scenario-steps{flex-flow:row wrap;gap:4px;margin-top:6px}.scenario-step{padding:3px 8px 3px 26px}.scenario-step::before{top:3px}.scenario-step small{display:none}}
 .phone-demo{position:relative;display:flex;width:min(393px,100%);flex:none;flex-direction:column;gap:12px;}
 .compare-bar{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:stretch;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;}
@@ -179,6 +193,15 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
   </footer>
 </main>
 </div>
+<aside class="copy-memo" aria-labelledby="copy-memo-title">
+  <p class="copy-memo-title" id="copy-memo-title">前端／護欄文案原則</p>
+  <p class="copy-memo-hint">錯誤與護欄回覆的撰寫原則</p>
+  <ol class="copy-memo-list">
+    <li><strong>語氣一致</strong><span>沿用阿發既有的語氣及用詞，不需強制各子公司的文案完全一致。</span></li>
+    <li><strong>說明流程的狀態</strong><span>讓客戶理解發生了什麼事，以及為什麼無法繼續操作或取得回覆。</span></li>
+    <li><strong>提供下一步</strong><span>原則上都要提供客戶下一步可執行的操作，除非超出服務範圍，且沒有其他適合的處理方式。</span></li>
+  </ol>
+</aside>
 </div>
 <script>
 (() => {
