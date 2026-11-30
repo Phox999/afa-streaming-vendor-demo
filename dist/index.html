@@ -24,8 +24,22 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
 .delay-option:focus-visible{outline:2px solid #4f44c3;outline-offset:2px;}
 .delay-confirm{appearance:none;width:100%;min-height:44px;margin-top:8px;padding:8px 12px;border:0;border-radius:999px;background:#4f44c3;color:#fff;font-family:inherit;font-size:13px;font-weight:600;line-height:18px;cursor:pointer;touch-action:manipulation;}
 .delay-confirm:focus-visible{outline:2px solid #4f44c3;outline-offset:2px;}
-.error-group{margin-top:14px;padding-top:12px;border-top:1px solid #efeef5;}
-.error-group + .delay-confirm{margin-top:14px;}
+.scenario-guide{margin-top:14px;padding-top:12px;border-top:1px solid #efeef5;}
+.scenario-guide-title{margin:0;color:#4f44c3;font-size:13px;font-weight:600;line-height:18px;}
+.scenario-steps{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;padding:0;list-style:none;counter-reset:scenario-step;}
+.scenario-step{position:relative;padding:6px 8px 6px 30px;border:1px solid #efeef5;border-radius:8px;background:#fff;color:#555;font-size:12px;line-height:17px;counter-increment:scenario-step;transition:background-color .2s,border-color .2s,color .2s;}
+.scenario-step::before{content:counter(scenario-step);position:absolute;top:6px;left:8px;width:16px;height:16px;border-radius:50%;background:#efeef5;color:#666;font-size:10px;line-height:16px;text-align:center;}
+.scenario-step small{display:block;color:#8a8a99;font-size:11px;font-weight:400;line-height:15px;}
+.scenario-step.is-error{border-color:#f3cccc;}
+.scenario-step.is-error::before{background:#fdeaea;color:#c0392b;}
+.scenario-step.is-active{border-color:#4f44c3;background:#f5f3ff;color:#4f44c3;font-weight:600;}
+.scenario-step.is-active::before{background:#4f44c3;color:#fff;}
+.scenario-step.is-done{color:#3a3a3a;}
+.scenario-step.is-done::before{content:'';background:#e8f5ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3 7 10.7l4.5-5' fill='none' stroke='%232e7d32' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px 16px no-repeat;}
+.scenario-step.is-error.is-done::before{background:#fdeaea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4.6v4.2' stroke='%23c0392b' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.3' r='1.05' fill='%23c0392b'/%3E%3C/svg%3E") center/16px 16px no-repeat;}
+.scenario-guide-note{margin:8px 0 0;color:#8a8a99;font-size:11px;line-height:15px;}
+.scenario-guide-note:empty{display:none;}
+@media(max-width:700px){.scenario-guide{margin-top:10px;padding-top:10px}.scenario-steps{flex-flow:row wrap;gap:4px;margin-top:6px}.scenario-step{padding:3px 8px 3px 26px}.scenario-step::before{top:3px}.scenario-step small{display:none}}
 .phone-demo{position:relative;display:flex;width:min(393px,100%);flex:none;flex-direction:column;gap:12px;}
 .compare-bar{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:stretch;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;}
 .compare-choice{min-width:0;padding:10px 8px;border:1px solid #dddde9;border-radius:11px;background:#fff;color:#3a3a3a;text-align:center;cursor:pointer;font-size:12px;line-height:18px;}
@@ -133,21 +147,20 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
       <button type="button" class="delay-option" data-wait-kind="flow" data-wait-index="2" aria-pressed="false">10 秒</button>
     </div>
   </div>
-  <div class="error-group">
-    <div class="delay-panel-heading"><span>下一則訊息 Error<small class="delay-group-hint">立即套用；選「是」時每則回覆都會 Error</small></span></div>
-    <div class="delay-options flow-stream-options" role="group" aria-label="下一則訊息是否 Error">
-      <button type="button" class="delay-option" data-error-next="off" aria-pressed="true">否</button>
-      <button type="button" class="delay-option" data-error-next="on" aria-pressed="false">是</button>
-    </div>
-  </div>
   <button type="button" class="delay-confirm" id="confirm-wait">確認</button>
+  <section class="scenario-guide" aria-label="情境說明" aria-live="polite">
+    <p class="scenario-guide-title" id="scenario-title"></p>
+    <small class="delay-group-hint" id="scenario-summary"></small>
+    <ol class="scenario-steps" id="scenario-steps"></ol>
+    <p class="scenario-guide-note" id="scenario-note"></p>
+  </section>
 </aside>
 <div class="phone-demo">
 <div class="compare-bar" aria-label="選擇預設樣式">
-<button type="button" class="compare-choice" data-preset="1" aria-pressed="false" title="班機延誤劇本｜Error 後以逐詞淡入重新呈現">Streaming 示範 1<small>Error：逐詞淡入</small></button>
-<button type="button" class="compare-choice" data-preset="2" aria-pressed="true" title="班機延誤劇本｜Error 後整則模糊轉清晰">Streaming 示範 2<small>Error：整則模糊</small></button>
-<button type="button" class="compare-choice" data-preset="4" aria-pressed="false" title="班機延誤劇本｜Error 後直接顯示錯誤訊息，可重新傳送">Streaming 示範 3<small>Error：錯誤訊息</small></button>
-<button type="button" class="compare-choice" data-preset="3" aria-pressed="false" title="查帳單劇本｜Error 後整則模糊轉清晰">複雜情境演示<small>查帳單</small></button>
+<button type="button" class="compare-choice" data-preset="1" aria-pressed="true" title="班機延誤劇本｜正常情境：逐詞淡入到最後一個段落">Streaming 示範 1<small>正常情境</small></button>
+<button type="button" class="compare-choice" data-preset="2" aria-pressed="false" title="班機延誤劇本｜未過護欄：第二段後收回，整則模糊吐出護欄回覆">Streaming 示範 2<small>未過護欄</small></button>
+<button type="button" class="compare-choice" data-preset="3" aria-pressed="false" title="班機延誤劇本｜缺少段落：第二段後收回，整則模糊吐出完整訊息">Streaming 示範 3<small>缺少段落</small></button>
+<button type="button" class="compare-choice" data-preset="bill" aria-pressed="false" title="查帳單劇本｜正常情境">複雜情境演示<small>查帳單</small></button>
 <button type="button" class="compare-replay" id="replay" aria-label="重新播放">↻ 重播</button>
 </div>
 <div class="compare-status" role="status" aria-live="polite"><span>iPhone 393 × 852</span><strong id="status">準備開始</strong></div>
@@ -181,9 +194,8 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
   const messageInput = $('.message-input');
   const sendButton = $('.send-button');
   const presetButtons = Array.from(document.querySelectorAll('[data-preset]'));
-  const errorNextButtons = Array.from(document.querySelectorAll('[data-error-next]'));
-  // 廠商展示版：面板沒有 Error 樣式與流程 Streaming，兩者由上方按鈕決定；按鈕顯示最後選的那一個。
-  let activePreset = '2';
+  // 廠商展示版：上方按鈕＝情境，決定這輪劇本要不要 Error；左側「情境說明」列出所選情境的步驟。
+  let activePreset = '1';
   const APPLICATION_MESSAGE = '我要申請';
   const BANK_ACCOUNT_QUESTION = '本人匯款帳戶有什麼要求';
   const FIRST_CONSULTATION = {
@@ -223,27 +235,31 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
   const FADE_IN_MS = 360;       // F：每個詞的淡入時間（同步寫在 CSS --reveal-fade-ms）
   const BLUR_IN_MS = 560;       // G：模糊轉清晰時間（同步寫在 CSS --reveal-blur-ms）
   const MODE_REPLY_LABEL = {fade:'逐詞淡入',blur:'區塊模糊轉清晰'};
-  // 下一則訊息 Error：為「是」時，每則阿發回覆先以 F 逐詞淡入，出現到一半時整則收回、回到思考中，
-  // 再以所選 Error 樣式給出完整回覆。不會自動改回「否」。
-  // 呈現樣式（style）：fade＝F 逐詞淡入；blur＝G 逐段模糊轉清晰；instant＝H 直接呈現；blurAll＝I 整則一起模糊轉清晰。
-  const STYLE_LABEL = {fade:'F 逐詞淡入',blur:'G 逐段模糊',instant:'H 直接呈現',blurAll:'I 整則模糊',errorMessage:'錯誤訊息'};
-  // errorMessage：收回後不重新思考，阿發直接顯示這段錯誤訊息，並預填剛才的使用者訊息供重新傳送。
-  const ERROR_MESSAGE = '抱歉目前的系統服務異常，請重新發送訊息或再試一次。';
-  let lastUserMessage = null; // {text,sentAt}：Error 後重新傳送用
-  let errorNext = false; // 廠商展示版預設「否」；完全手動，上方按鈕、重播、確認都不會改
-  let errorStyle = 'blurAll'; // 預設 I 整則模糊
+  // 呈現樣式（style）：fade＝逐詞淡入；blur＝逐段模糊；instant＝直接呈現；blurAll＝整則（訊息＋牌卡）一起模糊轉清晰。
+  // 未過護欄時，大腦改回覆的那句話（展示用文案）。
+  const GUARDRAIL_MESSAGE = '很抱歉，這個問題阿發目前無法回答，建議你換個方式詢問。';
+  const ERROR_CUT_LINES = 3;      // Error 情境：開頭＋第 1、2 個段落揭示完後收回
+  const ERROR_CUT_PAUSE_MS = 400; // 第二段最後一個詞淡入完再收回
   // 流程 Streaming：只影響流程回合牌卡前的泡泡文字。true＝逐字吐出（F）；false＝直接吐出。牌卡一律整張出現。
-  // 為 false 時 Error 的前半段也是直接吐出泡泡文字（牌卡出現前收回）。
   let flowStream = true;
   const ERROR_DIRECT_HOLD_MS = 1000; // 泡泡文字直接吐出時，停留多久後收回
-  // 上方預設樣式；時間都是諮詢 3 秒、流程 1 秒（WAIT_OPTIONS 的第 0 個）。
-  // scenario：flight＝班機延誤理賠劇本；bill＝新情境測試（查帳單）。
+  // 上方按鈕＝情境；按下時等待時間設回諮詢 3 秒、流程 1 秒（WAIT_OPTIONS 的第 0 個）。
+  // scenario：flight＝班機延誤理賠劇本；bill＝查帳單。
+  // error：null＝正常；guardrail＝未過護欄；missing＝缺少段落。Error 只發生在每輪劇本的第一則回覆。
+  // steps：左側「情境說明」的步驟 [標題, 呈現方式, 是否為 Error 步驟]。
   const PRESETS = {
-    1:{scenario:'flight',errorStyle:'fade',flowStream:true},
-    2:{scenario:'flight',errorStyle:'blurAll',flowStream:true},
-    4:{scenario:'flight',errorStyle:'errorMessage',flowStream:true},
-    3:{scenario:'bill',errorStyle:'blurAll',flowStream:true}
+    1:{scenario:'flight',error:null,label:'正常情境',summary:'逐詞淡入到最後一個段落，API 有欄位可以判斷回覆完成。',
+      steps:[['段落一','逐詞淡入'],['段落二','逐詞淡入'],['段落三','逐詞淡入'],['段落四','逐詞淡入'],['段落五（最後一個段落）','逐詞淡入'],['API 有欄位可以判斷','回覆完成']]},
+    2:{scenario:'flight',error:'guardrail',label:'非正常情境：未過護欄',summary:'第二段後發生未過護欄，收回後吐出護欄回覆。',
+      steps:[['段落一','逐詞淡入'],['段落二','逐詞淡入'],['發生未過護欄（Error）','整則收回',true],['吐出大腦回覆未過護欄的那句話','整則模糊']]},
+    3:{scenario:'flight',error:'missing',label:'非正常情境：缺少段落',summary:'第二段後發現缺少一個段落，收回後吐出完整訊息。',
+      steps:[['段落一','逐詞淡入'],['段落二','逐詞淡入'],['發生缺少一個段落（Error）','整則收回',true],['吐出大腦回覆 done 完整訊息','整則模糊']]},
+    bill:{scenario:'bill',error:null,label:'複雜情境：查帳單（正常）',summary:'一問多則：文字逐詞淡入，牌卡直接出現。',
+      steps:[['文字泡泡','逐詞淡入'],['帳單卡','直接出現'],['提醒文字','逐詞淡入'],['你可能想問','直接出現']]}
   };
+  let pendingError = null; // 這輪劇本尚未發生的 Error；第一則回覆用掉後清空
+  let guideFirst = false;  // 「情境說明」只跟著第一則回覆走
+  let guideSteps = [];
   // 查帳單情境：文案與數字皆為展示用範例。
   const BILL = {
     user:'幫我查帳單',
@@ -310,11 +326,6 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
     waitButtons.forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.waitIndex)===selectedWaitIndex[button.dataset.waitKind])));
     syncPresetButtons();
   }
-  function setErrorNext(on) {
-    errorNext=on;
-    errorNextButtons.forEach(button=>button.setAttribute('aria-pressed',String((button.dataset.errorNext==='on')===on)));
-    syncPresetButtons();
-  }
   function syncPresetButtons() {
     presetButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.preset===activePreset)));
   }
@@ -329,9 +340,21 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
   function applyPreset(id) {
     const p=PRESETS[id];activePreset=id;
     selectedWaitIndex.consult=selectedWaitIndex.flow=0;Object.assign(activeWaitIndex,selectedWaitIndex);
-    setScenario(p.scenario);updateWaitValue();
-    errorStyle=p.errorStyle;flowStream=p.flowStream;
+    setScenario(p.scenario);updateWaitValue();renderGuide();
     start();
+  }
+  // 左側「情境說明」：列出所選情境的步驟，播放第一則回覆時標示目前進行到哪一步。
+  function renderGuide() {
+    const p=PRESETS[activePreset];
+    $('#scenario-title').textContent=p.label;
+    $('#scenario-summary').textContent=p.summary;
+    guideSteps=p.steps.map(([title,hint,isError])=>{const li=el('li',isError?'scenario-step is-error':'scenario-step',title);li.append(el('small',null,hint));return li;});
+    $('#scenario-steps').replaceChildren(...guideSteps);
+    $('#scenario-note').textContent=p.error?'Error 只發生在第一則回覆，之後的回合照常呈現。':'';
+  }
+  // index 之前的步驟標為完成、index 為進行中；index 超過步驟數＝全部完成。
+  function markStep(index) {
+    guideSteps.forEach((li,i)=>{li.classList.toggle('is-done',i<index);li.classList.toggle('is-active',i===index);});
   }
   function setComposerEnabled(enabled) {
     messageInput.disabled = !enabled;
@@ -360,7 +383,6 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
   function userMessage(text='我想申請班機延誤理賠',sentAt='10:07 PM') {
     const row=el('div','chat-user-row'),bubble=el('div','chat-user-bubble',text),time=el('p','chat-time',`${sentAt} 送出`);
     row.append(bubble,time);chat.append(row);ensureScrollSpacer();scrollAnchor=row;resetChatToAnchor(row);
-    lastUserMessage={text,sentAt};
     return row;
   }
   function assistantRow(sentAt='10:07 PM') {
@@ -524,40 +546,58 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
       const node=replyRow(sentAt,style),bubble=el('div','assistant-bubble'),paragraph=el('p');
       bubble.append(paragraph);node.column.append(bubble);
       presentText(paragraph,text,style,token,()=>{if(partial)return;finish(node,paragraph,style);scroll();done();});
-      return {node,chars:Array.from(text).length,direct:false};
+      return {node,chars:Array.from(text).length,direct:false,text,sentAt};
     };
   }
   const appendMeta=node=>node.column.append(node.meta);
   // 一則阿發回覆：思考中 → 依 style 呈現。
-  // 若「下一則訊息 Error」為「是」：先以 F 逐詞淡入（流程 Streaming 為否時，流程泡泡文字直接吐出），
-  // 出現到一半時整則收回、回到思考中，再以 Error 樣式給出完整回覆。前半段不會出現牌卡。
-  // render(style,token,done,partial) 建立並呈現這則回覆，回傳 {node,chars,direct}。
+  // 這輪劇本的第一則回覆若帶 Error（上方按鈕決定）：先逐詞淡入，第二個段落揭示完後整則收回、回到思考中，
+  // 再整則模糊吐出：未過護欄＝護欄回覆那句話；缺少段落＝完整訊息。前半段不會出現牌卡。
+  // render(style,token,done,partial) 建立並呈現這則回覆，回傳 {node,chars,direct,text?,sentAt?}。
   function respond(token,kind,style,render,afterReply) {
-    // 從思考中到回覆完成，輸入列都是停用態（Input/MessageBar Status=pause）。
+    // 從思考中到回覆完成，輸入列都是停用態。
     setComposerPaused(true);
-    const onDone=()=>{setComposerPaused(false);afterReply();};
+    const error=pendingError;pendingError=null;
+    const guide=guideFirst;guideFirst=false;
+    const onDone=()=>{if(guide)markStep(guideSteps.length);setComposerPaused(false);afterReply();};
     showThinkingAnimation(token,kind,()=>{
-      if(!errorNext){render(style,token,onDone);return;}
-      const finalStyle=errorStyle;
+      if(!error){const reply=render(style,token,onDone);if(guide)trackGuide(reply,token);return;}
       const partial={parent:token,dead:false};
-      const {node,chars,direct,holdMs}=render('fade',partial,()=>{},true);
-      status.textContent=direct?'Error：泡泡文字直接吐出，即將收回':'Error：逐詞淡入中，即將收回';
+      const reply=render('fade',partial,()=>{},true);
+      const {firstMs,cutMs}=errorCutTiming(reply);
+      if(guide){markStep(0);schedule(()=>markStep(1),firstMs,token);}
+      status.textContent='Error：逐詞淡入中，第二個段落後收回';
       schedule(()=>{
-        partial.dead=true;node.row.remove();scroll();
-        if(finalStyle==='errorMessage'){showErrorMessage(()=>respond(token,kind,style,render,afterReply));return;}
-        showThinkingAnimation(token,kind,()=>render(finalStyle,token,onDone));
-        status.textContent=`Error：回覆已收回，重新思考後以「${STYLE_LABEL[finalStyle]}」呈現`;
-      },holdMs??(direct?ERROR_DIRECT_HOLD_MS:Math.round(chars*FADE_CHAR_MS/2)),token);
+        partial.dead=true;reply.node.row.remove();scroll();
+        if(guide)markStep(2);
+        const reason=error==='guardrail'?'未過護欄':'缺少一個段落';
+        showThinkingAnimation(token,kind,()=>{
+          if(guide)markStep(3);
+          if(error==='guardrail')guardrailReply(reply.sentAt,onDone);else render('blurAll',token,onDone);
+          status.textContent=`Error：${reason}，已整則模糊吐出${error==='guardrail'?'護欄回覆':'完整訊息'}`;
+        });
+        status.textContent=`Error：${reason}，回覆已收回，思考中後整則模糊吐出`;
+      },cutMs,token);
     });
   }
-  // Error 樣式「錯誤訊息」：收回後直接顯示錯誤訊息泡泡（不淡入），再預填剛才的使用者訊息；傳送後重跑同一回合。
-  function showErrorMessage(retry) {
-    const sentAt=lastUserMessage?.sentAt??'10:07 PM';
-    const node=assistantRow(sentAt),bubble=el('div','assistant-bubble');
-    bubble.append(el('p',null,ERROR_MESSAGE));node.column.append(bubble);appendMeta(node);scroll();
-    setComposerPaused(false);
-    if(lastUserMessage)prepareMessage(lastUserMessage.text,sentAt,retry,'Error：已顯示錯誤訊息，可點選傳送重新發送');
-    else status.textContent='Error：已顯示錯誤訊息';
+  // Error 收回時間：第 ERROR_CUT_LINES 行（開頭＋第 1、2 個段落）揭示完再停一下。逐詞淡入每字 FADE_CHAR_MS。
+  function errorCutTiming(reply) {
+    if(!reply.text){const half=Math.round(reply.chars*FADE_CHAR_MS/2);return {firstMs:Math.round(half/2),cutMs:half};}
+    const lines=reply.text.split(/(?<=\n)/);
+    const charsOf=n=>Array.from(lines.slice(0,n).join('')).length;
+    return {firstMs:charsOf(ERROR_CUT_LINES-1)*FADE_CHAR_MS,cutMs:charsOf(ERROR_CUT_LINES)*FADE_CHAR_MS+ERROR_CUT_PAUSE_MS};
+  }
+  // 正常情境：班機延誤第一則回覆依揭示進度標示段落一～五；查帳單的步驟由 billReply 標示。
+  function trackGuide(reply,token) {
+    markStep(0);
+    if(scenario!=='flight')return;
+    const segments=guideSteps.length-1,totalMs=reply.chars*FADE_CHAR_MS;
+    for(let i=1;i<segments;i++)schedule(()=>markStep(i),Math.round(totalMs*i/segments),token);
+  }
+  // 未過護欄：收回後整則模糊吐出護欄回覆那句話。
+  function guardrailReply(sentAt,done) {
+    const node=replyRow(sentAt,'blurAll'),bubble=el('div','assistant-bubble');
+    bubble.append(el('p',null,GUARDRAIL_MESSAGE));node.column.append(bubble);appendMeta(node);scroll();done();
   }
   function resetChatToAnchor(anchor=scrollAnchor) {
     ensureScrollSpacer();
@@ -680,7 +720,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
     const intro=el('div','assistant-bubble'),introText=el('p');intro.append(introText);node.column.append(intro);
     presentText(introText,BILL.intro,textStyle,token,()=>{
       if(partial)return;
-      appendBlock(node.column,billCard());
+      appendBlock(node.column,billCard());if(guideSteps.length===4&&scenario==='bill')markStep(2);
       const reminder=el('div','assistant-bubble'),reminderText=el('p');reminder.append(reminderText);node.column.append(reminder);
       presentText(reminderText,BILL.reminder,textStyle,token,()=>{
         const link=el('a','bill-link',BILL.linkLabel);link.href='#';
@@ -706,6 +746,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
     pendingSend=null;chat.replaceChildren();
     scrollSpacer=null;followLatest=false;scrollAnchor=null;programmaticScroll=false;clearTimeout(programmaticScrollTimer);scrollLatest.hidden=true;
     messageInput.value='';setComposerPaused(false);
+    pendingError=PRESETS[activePreset].error;guideFirst=true;markStep(-1);
     status.textContent='諮詢內容 Streaming 中';
     if(scenario==='bill')startBill(token);else startConsultation(token);
   }
@@ -735,11 +776,10 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:flex-
   });
   waitButtons.forEach(button=>button.addEventListener('click',()=>{selectedWaitIndex[button.dataset.waitKind]=Number(button.dataset.waitIndex);updateWaitValue();}));
   confirmWaitButton.addEventListener('click',()=>{Object.assign(activeWaitIndex,selectedWaitIndex);syncPresetButtons();start();});
-  // Error 設定立即生效，不需要按「確認」，也不會重播。
-  errorNextButtons.forEach(button=>button.addEventListener('click',()=>setErrorNext(button.dataset.errorNext==='on')));
   presetButtons.forEach(button=>button.addEventListener('click',()=>applyPreset(button.dataset.preset)));
   updateWaitValue();
   $('#replay').addEventListener('click',start);
+  renderGuide();
   start();
 })();
 </script>
